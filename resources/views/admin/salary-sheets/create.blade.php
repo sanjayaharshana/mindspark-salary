@@ -5356,25 +5356,26 @@ function updateSelectedPositions() {
         }
     });
 
-    // Update all position selects to show/hide options
+    // Positions already used by existing (saved) rules for this job
+    const existingRulePositions = new Set();
+    document.querySelectorAll('.existing-rule-row').forEach(element => {
+        const positionElement = element.querySelector('.rule-info strong');
+        if (positionElement) {
+            const position = allPromoterPositions.find(p => p.position_name === positionElement.textContent);
+            if (position) existingRulePositions.add(position.id);
+        }
+    });
+
+    // Update all position selects to show/hide options — use the full active
+    // position list, not just positions that happen to have a promoter assigned.
     rows.forEach(row => {
         const select = row.querySelector('select[name*="[position_id]"]');
         if (select) {
-            const currentValue = select.value;
-            const availablePositions = promoters
-                .filter(p => p.position && !selectedPositions.has(p.position.id))
-                .map(p => p.position)
-                .filter((position, index, self) =>
-                    index === self.findIndex(p => p.id === position.id)
-                );
-
-            // Add current selection back if it exists
-            if (currentValue) {
-                const currentPosition = promoters.find(p => p.position && p.position.id == currentValue)?.position;
-                if (currentPosition && !availablePositions.find(p => p.id == currentValue)) {
-                    availablePositions.push(currentPosition);
-                }
-            }
+            const currentValue = select.value ? parseInt(select.value) : null;
+            const availablePositions = allPromoterPositions.filter(position =>
+                position.id === currentValue ||
+                (!selectedPositions.has(position.id) && !existingRulePositions.has(position.id))
+            );
 
             const positionOptions = availablePositions.map(position =>
                 `<option value="${position.id}" ${position.id == currentValue ? 'selected' : ''}>${position.position_name}</option>`
