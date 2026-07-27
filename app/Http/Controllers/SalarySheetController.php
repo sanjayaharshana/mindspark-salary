@@ -120,8 +120,9 @@ class SalarySheetController extends Controller
         $jobs = $jobQuery->orderBy('created_at', 'desc')->get();
         $allowances = Allowance::all();
         $reporters = User::role('reporter')->orderBy('name')->get();
+        $positions = PromoterPosition::active()->orderBy('position_name')->get();
 
-        return view('admin.salary-sheets.create', compact('promoters', 'coordinators', 'jobs', 'allowances', 'reporters'));
+        return view('admin.salary-sheets.create', compact('promoters', 'coordinators', 'jobs', 'allowances', 'reporters', 'positions'));
     }
 
     /**
@@ -418,9 +419,10 @@ class SalarySheetController extends Controller
         })->values()->all();
 
         $allowances = Allowance::all();
+        $positions = PromoterPosition::active()->orderBy('position_name')->get();
 
         // Use the same create view for edit so UI and behavior match
-        return view('admin.salary-sheets.create', compact('salarySheet', 'promoters', 'coordinators', 'jobs', 'jobSalarySheets', 'allowances', 'reporters') + ['editSalarySheet' => $salarySheet]);
+        return view('admin.salary-sheets.create', compact('salarySheet', 'promoters', 'coordinators', 'jobs', 'jobSalarySheets', 'allowances', 'reporters', 'positions') + ['editSalarySheet' => $salarySheet]);
     }
 
     /**

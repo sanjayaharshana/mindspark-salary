@@ -1686,6 +1686,7 @@ document.addEventListener('click', function(e) {
 <script>
 const promoters = @json($promoters);
 const coordinators = @json($coordinators);
+const allPromoterPositions = @json($positions ?? []);
 const jobs = @json($jobs);
 const allowances = @json($allowances ?? []);
 const isEditMode = @json(isset($editSalarySheet));
@@ -5232,13 +5233,9 @@ function closeSalaryRuleModal() {
 }
 
 function getAvailablePositions() {
-    // Get all unique positions from promoters
-    const allPositions = promoters
-        .filter(p => p.position)
-        .map(p => p.position)
-        .filter((position, index, self) =>
-            index === self.findIndex(p => p.id === position.id)
-        );
+    // Use the full list of active promoter positions, not just positions
+    // that happen to already have a promoter assigned to them.
+    const allPositions = allPromoterPositions;
 
     // Get positions used in existing rules
     const existingRulePositions = new Set();
@@ -5276,12 +5273,7 @@ function updateAddButtonState() {
     const availablePositions = getAvailablePositions();
 
     // Get total positions count
-    const totalPositions = promoters
-        .filter(p => p.position)
-        .map(p => p.position)
-        .filter((position, index, self) =>
-            index === self.findIndex(p => p.id === position.id)
-        ).length;
+    const totalPositions = allPromoterPositions.length;
 
     // Get used positions count
     const usedPositionsCount = totalPositions - availablePositions.length;
@@ -5300,12 +5292,7 @@ function addSalaryRuleRow() {
     const availablePositions = getAvailablePositions();
 
     if (availablePositions.length === 0) {
-        const totalPositions = promoters
-            .filter(p => p.position)
-            .map(p => p.position)
-            .filter((position, index, self) =>
-                index === self.findIndex(p => p.id === position.id)
-            ).length;
+        const totalPositions = allPromoterPositions.length;
 
         Swal.fire({
             icon: 'info',
