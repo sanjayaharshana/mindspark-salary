@@ -11,6 +11,8 @@ use App\Http\Controllers\PromoterController;
 use App\Http\Controllers\PromoterPositionController;
 use App\Http\Controllers\CoordinatorController;
 use App\Http\Controllers\SalarySheetController;
+use App\Http\Controllers\DesktopListController;
+use App\Http\Controllers\DesktopSalarySheetController;
 use App\Http\Controllers\PositionWiseSalaryRuleController;
 use App\Http\Controllers\AllowanceController;
 use App\Http\Controllers\ReporterController;
@@ -136,6 +138,17 @@ Route::middleware('auth')->group(function () {
     Route::get('admin/backups/{type}/{filename}/download', [BackupController::class, 'download'])->name('admin.backups.download');
 
     Route::post('admin/salary-sheet-enforce',[SalarySheetController::class,'enforce'])->name('admin.salary.enforce');
+
+    // JSON for the desktop app
+    Route::get('desktop/me', [DesktopSalarySheetController::class, 'me'])->name('desktop.me');
+    Route::get('desktop/salary-sheets', [DesktopSalarySheetController::class, 'index'])->name('desktop.salary-sheets.index');
+    Route::get('desktop/salary-sheets/{id}', [DesktopSalarySheetController::class, 'show'])->whereNumber('id')->name('desktop.salary-sheets.show');
+    Route::post('desktop/salary-sheets', [DesktopSalarySheetController::class, 'store'])->name('desktop.salary-sheets.store');
+    Route::put('desktop/salary-sheets/{id}', [DesktopSalarySheetController::class, 'update'])->whereNumber('id')->name('desktop.salary-sheets.update');
+    Route::get('desktop/lookups', [DesktopSalarySheetController::class, 'lookups'])->name('desktop.lookups');
+    Route::get('desktop/jobs', [DesktopSalarySheetController::class, 'jobs'])->name('desktop.jobs.index');
+    Route::get('desktop/jobs/{id}', [DesktopSalarySheetController::class, 'job'])->whereNumber('id')->name('desktop.jobs.show');
+    Route::get('desktop/lists/{list}', [DesktopListController::class, 'show'])->whereIn('list', array_keys(DesktopListController::LISTS))->name('desktop.lists.show');
 
     // API endpoint to generate JSON data for salary sheet
     Route::get('admin/salary-sheets/{id}/json', [SalarySheetController::class, 'generateJsonData'])->name('admin.salary-sheets.json');

@@ -1,0 +1,89 @@
+name: Build Electron App
+
+# Push a tag like v1.2.0 to build the Windows installer (.exe) and publish it as a
+# GitHub Release. The tag sets the app's version.
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  # Manual run from the Actions tab: builds the .exe without publishing a release
+  workflow_dispatch:
+
+concurrency:
+  group: electron-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# ── Production server, built into the app as its default address ──
+env:
+  SERVER_URL: https://xnatureland1-d2.xelenic.com
+
+jobs:
+  build:
+    name: Build Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        working-directory: desktop
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      # --publish never: on a tag, electron-builder would otherwise try to publish by itself
+      - name: Build
+        run: |
+          args=(--publish never "-c.extraMetadata.serverUrl=$SERVER_URL")
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            args+=("-c.extraMetadata.version=${GITHUB_REF_NAME#v}")
+          fi
+          npm run build:win -- "${args[@]}"
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: mindspark-salary-win
+          path: desktop/dist/*.exe
+          retention-days: 30
+          if-no-files-found: error
+
+  release:
+    name: Create GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download installer
+        uses: actions/download-artifact@v8
+        with:
+          name: mindspark-salary-win
+          path: release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: MindSpark Salary ${{ github.ref_name }}
+          prerelease: ${{ contains(github.ref_name, '-beta') || contains(github.ref_name, '-alpha') || contains(github.ref_name, '-rc') }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: release-assets/*.exe

@@ -1189,7 +1189,7 @@ class SalarySheetController extends Controller
      *
      * @return string|null A user-facing warning message if the mail could NOT be sent, null on success.
      */
-    private function sendCompleteNotificationToReporters(SalarySheet $salarySheet, $selectedReporterId = null): ?string
+    public function sendCompleteNotificationToReporters(SalarySheet $salarySheet, $selectedReporterId = null): ?string
     {
         try {
             $mailDriver = config('mail.default');

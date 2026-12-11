@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'">
+  <title>MindSpark Salary</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="icons.js" defer></script>
+  <script src="core.js" defer></script>
+  <script src="ribbon.js" defer></script>
+  <script src="lists.js" defer></script>
+  <script src="sheet.js" defer></script>
+  <script src="sheet-dialogs.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <section id="sign-in" class="sign-in" hidden>
+    <form id="sign-in-form" class="sign-in-form">
+      <img src="mark.png" alt="" width="56" height="56">
+      <h1>MindSpark Salary</h1>
+      <p class="sign-in-lead">Use the same email and password as the website.</p>
+      <p id="sign-in-error" class="sign-in-error" role="alert" hidden></p>
+      <label>Email <input id="email" type="email" autocomplete="username" required></label>
+      <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+      <details id="server-details">
+        <summary>Server address</summary>
+        <input id="server-url" type="text" aria-label="Server address" spellcheck="false" required>
+      </details>
+      <button id="sign-in-button" class="button primary" type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <div id="app" class="app" hidden>
+    <header class="titlebar">
+      <img class="logo" src="mark.png" alt="" width="24" height="24">
+      <span class="app-name">MindSpark</span>
+      <span class="divider"></span>
+      <div id="quick" class="quick"></div>
+      <span class="window-title">MindSpark Salary</span>
+      <button id="profile" type="button" class="profile" popovertarget="profile-menu">
+        <span id="user-letter" class="avatar"></span>
+        <span class="who"><strong id="user-name"></strong><small id="user-role"></small></span>
+      </button>
+    </header>
+
+    <div id="ribbon" class="ribbon">
+      <div class="tab-row">
+        <button id="file" type="button" class="file" popovertarget="file-menu"></button>
+        <div id="tabs" class="tabs" role="tablist" aria-label="Ribbon"></div>
+        <button id="pin" type="button" class="pin"></button>
+      </div>
+      <div id="ribbon-body" class="ribbon-body" role="tabpanel"></div>
+    </div>
+
+    <nav id="subnav" class="subnav" aria-label="Event"></nav>
+    <main id="main" class="main" tabindex="-1"></main>
+    <footer class="statusbar"><span id="status"></span><span id="status-right"></span></footer>
+
+    <div id="file-menu" class="menu file-menu" popover></div>
+    <div id="profile-menu" class="menu profile-menu" popover></div>
+  </div>
+
+  <dialog id="dialog" class="dialog"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
