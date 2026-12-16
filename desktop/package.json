@@ -28,8 +28,14 @@
       "icon": "build/icon.icns",
       "identity": "-",
       "hardenedRuntime": false,
+      "artifactName": "MindSpark-Salary-${version}-${arch}.${ext}",
       "target": [
-        "dmg"
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
       ]
     },
     "win": {

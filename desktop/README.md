@@ -47,22 +47,22 @@ builds. Change it under "Server address" on the sign-in screen.
 ## Build an installer
 
 ```bash
-npm run build:mac   # dist/*.dmg
+npm run build:mac   # dist/*.dmg (Apple Silicon)
 npm run build:win   # dist/*.exe
 ```
 
 Builds aren't signed with a developer certificate, so other computers will show a warning the
 first time the app is opened.
 
-## Release the Windows app
+## Release the app
 
-Pushing a version tag builds the `.exe` on GitHub and publishes it on the Releases page. The
-tag sets the app's version, and the production address is `SERVER_URL` in
-`.github/workflows/build-electron.yml`.
+Pushing a version tag builds the Windows `.exe` and the Apple Silicon Mac `.dmg` on GitHub and
+publishes both on the Releases page. The tag sets the app's version, and the production
+address is `SERVER_URL` in `.github/workflows/build-electron.yml`.
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v2.1.0
+git push origin v2.1.0
 ```
 
 To test the build without releasing, run "Build Electron App" from the Actions tab.

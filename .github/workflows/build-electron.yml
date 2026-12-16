@@ -1,12 +1,12 @@
 name: Build Electron App
 
-# Push a tag like v1.2.0 to build the Windows installer (.exe) and publish it as a
-# GitHub Release. The tag sets the app's version.
+# Push a tag like v2.1.0 to build the Windows installer (.exe) and the Apple Silicon Mac
+# app (.dmg) and publish both as a GitHub Release. The tag sets the app's version.
 on:
   push:
     tags:
       - 'v*.*.*'
-  # Manual run from the Actions tab: builds the .exe without publishing a release
+  # Manual run from the Actions tab: builds both without publishing a release
   workflow_dispatch:
 
 concurrency:
@@ -22,9 +22,24 @@ env:
 
 jobs:
   build:
-    name: Build Windows installer
-    runs-on: windows-latest
+    name: Build — ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows (x64)
+            runner: windows-latest
+            script: build:win
+            artifact: mindspark-salary-win
+            files: desktop/dist/*.exe
+
+          - name: macOS (Apple Silicon)
+            runner: macos-latest
+            script: build:mac
+            artifact: mindspark-salary-mac
+            files: desktop/dist/*.dmg
 
     defaults:
       run:
@@ -47,20 +62,25 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
-      # --publish never: on a tag, electron-builder would otherwise try to publish by itself
+      # --publish never: on a tag, electron-builder would otherwise try to publish by itself.
+      # The Mac app has no Apple Developer certificate, so it gets the ad-hoc signature set in
+      # package.json ("identity": "-") instead of looking for one in the keychain.
       - name: Build
+        env:
+          SCRIPT: ${{ matrix.script }}
+          CSC_IDENTITY_AUTO_DISCOVERY: false
         run: |
           args=(--publish never "-c.extraMetadata.serverUrl=$SERVER_URL")
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             args+=("-c.extraMetadata.version=${GITHUB_REF_NAME#v}")
           fi
-          npm run build:win -- "${args[@]}"
+          npm run "$SCRIPT" -- "${args[@]}"
 
-      - name: Upload installer
+      - name: Upload build
         uses: actions/upload-artifact@v7
         with:
-          name: mindspark-salary-win
-          path: desktop/dist/*.exe
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.files }}
           retention-days: 30
           if-no-files-found: error
 
@@ -73,11 +93,15 @@ jobs:
       contents: write
 
     steps:
-      - name: Download installer
+      - name: Download builds
         uses: actions/download-artifact@v8
         with:
-          name: mindspark-salary-win
+          pattern: mindspark-salary-*
           path: release-assets
+          merge-multiple: true
+
+      - name: List release files
+        run: ls -la release-assets
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
@@ -86,4 +110,6 @@ jobs:
           prerelease: ${{ contains(github.ref_name, '-beta') || contains(github.ref_name, '-alpha') || contains(github.ref_name, '-rc') }}
           generate_release_notes: true
           fail_on_unmatched_files: true
-          files: release-assets/*.exe
+          files: |
+            release-assets/*.exe
+            release-assets/*.dmg
